@@ -1197,5 +1197,23 @@ export const benchmarkData: Benchmark[] = [
     },
     url: "https://mathverse-cuhk.github.io/",
     paperUrl: "https://arxiv.org/abs/2403.14624"
+  },
+  {
+    benchmark: "ARC-AGI-3",
+    release: "2026-03-25",
+    human: { score: 100.0, baselineType: "crowd", n: 458 },
+    solved: {
+      date: null,
+      source: {
+        text: "ARC-AGI-3 is interactive rather than static: an agent is dropped into an unfamiliar game, has to work out the goal, and is scored on how efficiently it does so. The score is human-normalised, so 100% means beating every level of every environment at or above the median human action efficiency - the benchmark's own definition of matching people.<sup class='reference'>[1]</sup> The baseline is unusually well measured for this tracker: 458 members of the general public, in-person 90-minute sessions, one attempt per environment, identical information to the AI, with the reference switched from the second-best player to the median to stop outliers setting the bar.<sup class='reference'>[2]</sup> OpenAI's GPT-6 Astra reached 99.9% in September 2026 using a Provider Adapter harness at a cost of $19,000, using 51.7% fewer actions than the human baseline on 96.0% of levels; under the Standard harness at maximum reasoning effort the same model scored 62.7% for $26,000.<sup class='reference'>[3]</sup> This is recorded as not yet h-matched: the benchmark defines the human bar as 100%, the best figure is 99.9%, and it depends on which harness is allowed. ARC Prize itself declines to call it solved.",
+        references: [
+          { url: "https://arcprize.org/arc-agi/3" },
+          { url: "https://arcprize.org/blog/arc-agi-3-human-dataset" },
+          { url: "https://arcprize.org/blog/astra" }
+        ]
+      }
+    },
+    url: "https://arcprize.org/arc-agi/3",
+    paperUrl: "https://arcprize.org/blog/arc-agi-3-launch"
   }
 ];
