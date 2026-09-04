@@ -849,20 +849,21 @@ export const benchmarkData: Benchmark[] = [
   },
   {
     benchmark: "SocialIQA",
-    status: "unreported",
-    lastReported: "2025-03-25",
     release: "2019-09-09",
     human: { score: 84.4, baselineType: "crowd" },
     solved: {
-      date: null,
+      date: "2026-09-04",
+      model: "Claude Fable 5.1",
+      score: 86.44,
+      conditions: "zero-shot, full 1,954-item dev set, measured for this tracker",
       source: {
-        text: "SocialIQA tests commonsense reasoning about social interactions: motivations, emotional reactions and likely next actions. Human performance is 84.4% accuracy; BERT-large scored 64.5% at release.<sup class='reference'>[1]</sup> The most recent published score is 54.9% (Gemma 3 27B, zero-shot, pretrained) - a 29.5 point gap, the widest of the unreported set, and the thinnest evidence base.<sup class='reference'>[2]</sup>",
+        text: "SocialIQA tests commonsense reasoning about social interactions: motivations, emotional reactions and likely next actions. Human performance is 84.4%; BERT-large scored 64.5% at release and the most recent published score was 54.9% (Gemma 3 27B, zero-shot, pretrained), which this tracker recorded as a 29.5 point gap - the widest it held.<sup class='reference'>[1]</sup><sup class='reference'>[2]</sup> That gap was an artefact of nobody having evaluated a frontier chat model in two years. Measured here on 2026-09-04 over the full dev set, zero-shot: Claude Fable 5.1 scores 86.44%, 95% CI [84.92, 87.96], clearing the baseline with the interval entirely above it.<sup class='reference'>[3]</sup> Two other current models land just short with the baseline inside their intervals: Claude Opus 4.6 83.62% ([81.98, 85.26]) and GPT-5.6 Sol 82.80% ([81.13, 84.47]).<sup class='reference'>[4]</sup><sup class='reference'>[5]</sup> Note that the gold labels are crowd consensus and several are contestable, so this measures agreement with crowdworkers, which is exactly what the 84.4% baseline measures too.",
         references: [
-
           { url: "https://arxiv.org/pdf/1904.09728" },
-
-          { url: "https://arxiv.org/abs/2503.19786" }
-
+          { url: "https://arxiv.org/abs/2503.19786" },
+          { url: "https://github.com/mrconter1/h-matched-tracker/blob/main/eval/results/socialiqa/anthropic__claude-fable-5.1_2026-09-04.json" },
+          { url: "https://github.com/mrconter1/h-matched-tracker/blob/main/eval/results/socialiqa/anthropic__claude-opus-4.6_2026-09-04.json" },
+          { url: "https://github.com/mrconter1/h-matched-tracker/blob/main/eval/results/socialiqa/openai__gpt-5.6-sol_2026-09-04.json" }
         ]
       }
     },
