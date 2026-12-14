@@ -1,86 +1,47 @@
 # h-matched Tracker
 
-<div align="center">
-  <h3>Tracking progress towards human level intelligence in AI</h3>
-  <p>
-    <a href="https://h-matched.vercel.app">View Live Site</a>
-    ·
-    <a href="https://github.com/mrconter1/broken-benchmarks/issues">Report Bug</a>
-    ·
-    <a href="mailto:rasmus.lindahl1996@gmail.com">Contact</a>
-  </p>
-</div>
+A website that tracks how long it takes AI to reach human-level performance on a benchmark after the benchmark is released.
 
-## About The Project
+Live site: https://h-matched.vercel.app
 
-h-matched Tracker measures and visualizes the acceleration of AI capabilities by tracking how quickly AI systems achieve human-level performance on various benchmarks. The project specifically monitors the duration between a benchmark's release and when it becomes "h-matched" (reached by AI at human-level performance).
+## What it is
 
-### Key Features
+A benchmark becomes "h-matched" when an AI system reaches its published human baseline. The tracker records, for each benchmark, its release date, the human baseline, and the date of the first model known to reach it, then charts how that gap has changed over time. If the gap keeps shrinking toward zero, it gets hard to build any benchmark where humans still beat AI.
 
-- 📊 Interactive visualization of AI benchmark completion trends
-- 📈 Detailed timeline of benchmark achievements
-- 🔍 Comprehensive data on release dates, completion dates, and time-to-solve metrics
+The site shows solved benchmarks, ones still open, and ones excluded from the tracker (for example because the "human baseline" turned out to be a model score). Two rules from the site:
 
-## Why This Matters
+- The h-match date is the release date of the first model known to reach the human baseline, not the date someone published the score. It is an upper bound and can move earlier as older models are tested.
+- A human baseline must be a published number measured on humans, on the same metric and split that models are scored on.
 
-As AI systems continue to advance, the time between benchmark release and human-level achievement is shrinking. This tracker helps visualize this acceleration, providing insights into:
+## Eval harness
 
-- The pace of AI capability development
-- Areas where AI is rapidly approaching or surpassing human performance
-- Trends in the difficulty of creating benchmarks that humans can reliably outperform
+Some benchmarks are marked "unreported": no frontier score has been published for them in a long time. The `eval/` folder is a Python harness that runs current models on six of them (BoolQ, PIQA, WinoGrande, SocialIQA, RACE, DROP) zero-shot, through OpenRouter or the Anthropic API. Results files are committed under `eval/results/` so every measured number on the site can be reproduced. See [eval/README.md](eval/README.md) for method, commands and findings.
 
-## Built With
+## Run the site locally
 
-- [Next.js 14](https://nextjs.org/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Recharts](https://recharts.org/)
-- [Radix UI](https://www.radix-ui.com/)
-- [Shadcn/ui](https://ui.shadcn.com/)
+Requires Node.js.
 
-## Getting Started
-
-1. Clone the repository
-```bash
-git clone https://github.com/yourusername/h-matched.git
-```
-
-2. Install dependencies
 ```bash
 npm install
-# or
-yarn install
-```
-
-3. Run the development server
-```bash
 npm run dev
-# or
-yarn dev
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-## Contributing
+## Layout
 
-Notice something missing or have suggestions for improvement? Get in touch:
+| Path | What |
+|---|---|
+| `src/data/benchmarks.ts` | the benchmark data: release dates, human baselines, h-match dates and sources |
+| `src/data/rejected.ts` | benchmarks left out, with the reason |
+| `src/app/`, `src/components/` | the Next.js page, charts and tables |
+| `src/lib/` | statistics and chart helpers |
+| `eval/` | the eval harness and its results |
 
-- [Open a GitHub Issue](https://github.com/mrconter1/broken-benchmarks/issues)
-- [Send an Email](mailto:rasmus.lindahl1996@gmail.com)
-- [Visit Portfolio](https://lindahl.works)
+## Built with
+
+Next.js 15, React, TypeScript, Tailwind CSS, Recharts and shadcn/ui.
 
 ## Contact
 
-Rasmus Lindahl - [Portfolio](https://lindahl.works) - rasmus.lindahl1996@gmail.com
-
-Project Link: [https://h-matched.vercel.app](https://h-matched.vercel.app)
-
-## License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
-## Acknowledgments
-
-- [Next.js](https://nextjs.org/)
-- [Vercel](https://vercel.com/)
-- All contributors and maintainers of the AI benchmarks tracked in this project
+Suggestions and corrections: [open an issue](https://github.com/mrconter1/h-matched-tracker/issues), or see [lindahl.works](https://lindahl.works).
