@@ -1,87 +1,47 @@
-"use client"
+import React from 'react';
+import type { Benchmark } from '@/data/benchmarks';
+import type { GlobalStats } from '@/lib/benchmarkStats';
+import { Lifelines } from '@/components/charts/Lifelines';
 
-import React, { useState } from 'react';
-import { type Benchmark, calculateTimeToSolve } from '@/data/benchmarks';
-import { ABOUT_SECTIONS } from '@/data/siteCopy';
-import { formatDate, formatDurationShort, type GlobalStats } from '@/lib/benchmarkStats';
-
-type HeroProps = {
-  stats: GlobalStats;
-  latest: Benchmark | null;
-  updated: string;
-};
-
-/** Title block, abstract, and a rule of key figures. Deliberately text-first. */
-export function Hero({ stats, latest, updated }: HeroProps) {
-  const [notesOpen, setNotesOpen] = useState(false);
-  const latestGap = latest ? calculateTimeToSolve(latest.release, latest.solved) : null;
-
-  const figures: { label: string; value: string }[] = [
-    { label: 'Benchmarks', value: String(stats.total) },
-    { label: 'H-matched', value: String(stats.solvedCount) },
-    { label: 'Open', value: String(stats.openCount) },
-    { label: 'Unreported', value: String(stats.unreportedCount) },
-    {
-      label: 'Median interval',
-      value: stats.survivalMedianYears !== null ? `${stats.survivalMedianYears.toFixed(2)} yr` : 'n/a',
-    },
+export function Hero({ data, stats, nowIso }: { data: Benchmark[]; stats: GlobalStats; nowIso: string }) {
+  const median = stats.survivalMedianYears;
+  // The legend and the headline counts are the same thing, so they are one list.
+  const key = [
+    { count: stats.solvedCount, label: 'reached by AI', color: 'var(--field-matched)', dot: true },
+    { count: stats.openCount, label: 'still open', color: 'var(--field-open)' },
+    { count: stats.unreportedCount, label: 'not measured lately', color: 'var(--field-unknown)', dash: true },
   ];
 
   return (
-    <header id="top" className="border-b border-border">
-      <div className="mx-auto max-w-4xl px-6 pb-10 pt-14 sm:pt-20">
-        <p className="label mb-3">h-matched tracker</p>
-        <h1 className="heading text-3xl leading-tight sm:text-4xl">
-          Time from benchmark release to human-level AI performance
-        </h1>
-
-        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-          A benchmark is <em className="text-foreground not-italic font-medium">h-matched</em> on the date an AI system
-          first reaches the human baseline its authors published. This page records that interval for every benchmark
-          with a measured human baseline, and shows what it is doing over time. Benchmarks whose &quot;human baseline&quot;
-          turns out to be an estimated ceiling, a passing threshold, or a model&apos;s own score are excluded.
-        </p>
-
-        <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-y border-border py-4">
-          {figures.map(figure => (
-            <div key={figure.label}>
-              <dt className="label">{figure.label}</dt>
-              <dd className="tabular mt-0.5 text-lg font-medium">{figure.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-xs text-muted-foreground">
-          <span suppressHydrationWarning>Updated {updated}</span>
-          {latest && (
-            <span>
-              Most recent h-match: <span className="text-foreground">{latest.benchmark}</span>
-              {latest.solved.model ? `, ${latest.solved.model}` : ''}
-              {latestGap !== null ? `, after ${formatDurationShort(latestGap)}` : ''} (
-              {formatDate(latest.solved.date)})
-            </span>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setNotesOpen(open => !open)}
-          aria-expanded={notesOpen}
-          className="mt-6 text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
-        >
-          {notesOpen ? 'Hide notes on method' : 'Notes on method'}
-        </button>
-        {notesOpen && (
-          <div className="mt-4 space-y-4 border-l-2 border-border pl-5 text-sm leading-relaxed text-muted-foreground">
-            {ABOUT_SECTIONS.map(section => (
-              <div key={section.heading}>
-                <h2 className="heading text-[15px] text-foreground">{section.heading}</h2>
-                <p className="mt-1">{section.body}</p>
-              </div>
+    <div className="on-field bg-field text-field-ink">
+      <div className="wrap relative pb-8 pt-6 lg:pt-4">
+        {/* Oldest lines are at the top, which leaves this corner of the chart empty. */}
+        <div className="pointer-events-none mb-8 lg:absolute lg:left-8 lg:top-[150px] lg:z-10 lg:mb-0 lg:w-[42%]">
+          <h1 className="text-[38px] font-bold leading-[1.05] tracking-tight sm:text-5xl xl:text-[56px]">
+            {median !== null
+              ? `The typical AI benchmark holds out for ${median.toFixed(1)} years`
+              : 'Most AI benchmarks are still holding out'}
+          </h1>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-field-soft">
+            Each line is one benchmark. It starts at release and ends on the day an AI system first reached the score
+            people were measured at. We call that day the h-match.
+          </p>
+          <ul className="mt-6 space-y-1.5 text-lg">
+            {key.map(item => (
+              <li key={item.label} className="flex items-center gap-3">
+                <svg aria-hidden width="38" height="12" className="shrink-0">
+                  <line x1="2" x2={item.dot ? 30 : 36} y1="6" y2="6" stroke={item.color} strokeWidth="3" strokeDasharray={item.dash ? '2 6' : undefined} />
+                  {item.dot && <circle cx="31" cy="6" r="5" fill={item.color} />}
+                </svg>
+                <span>
+                  <strong className="font-semibold">{item.count}</strong> {item.label}
+                </span>
+              </li>
             ))}
-          </div>
-        )}
+          </ul>
+        </div>
+        <Lifelines data={data} nowIso={nowIso} />
       </div>
-    </header>
+    </div>
   );
 }

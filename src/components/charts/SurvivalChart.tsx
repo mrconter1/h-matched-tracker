@@ -1,108 +1,125 @@
 "use client"
 
-import React, { useMemo } from 'react';
-import {
-  CartesianGrid,
-  ComposedChart,
-  Legend,
-  Line,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import React, { useMemo, useState } from 'react';
 import type { Benchmark } from '@/data/benchmarks';
-import { survivalByCohort, survivalGrid } from '@/lib/survival';
-import { useIsMobile, useMounted } from '@/lib/useMediaQuery';
+import { survivalByCohort, type SurvivalPoint } from '@/lib/survival';
+import { useWidth } from '@/lib/useWidth';
 
-const MUTED = 'hsl(var(--muted-foreground))';
-const axisTick = { fontSize: 11, fill: MUTED };
-const axisLabel = { fontSize: 11, fill: MUTED };
+const COLORS = ['var(--cohort-1)', 'var(--cohort-2)', 'var(--cohort-3)', 'var(--cohort-4)'];
 
-/** Four steps of one hue, oldest cohort lightest. Tokens so both themes work. */
-export const COHORT_COLORS = [
-  'hsl(var(--chart-1))',
-  'hsl(var(--chart-2))',
-  'hsl(var(--chart-3))',
-  'hsl(var(--chart-4))',
-];
+/** Share still open at age t, or null once the cohort has no evidence that far out. */
+const shareAt = (points: SurvivalPoint[], t: number) => {
+  if (t > points[points.length - 1].t) return null;
+  return points.reduce((share, point) => (point.t <= t ? point.s : share), 1);
+};
+const percent = (share: number | null) => (share === null ? 'no data yet' : `${Math.round(share * 100)}%`);
+const plainYears = (t: number) => `${t.toFixed(1)} ${t === 1 ? 'year' : 'years'}`;
 
-export function SurvivalChart({ data }: { data: Benchmark[] }) {
-  const isMobile = useIsMobile();
-  const mounted = useMounted();
+export function SurvivalChart({ data, nowIso }: { data: Benchmark[]; nowIso: string }) {
+  const [ref, width] = useWidth<HTMLDivElement>(1176);
+  const [age, setAge] = useState(2);
+  const cohorts = useMemo(() => survivalByCohort(data, new Date(nowIso)), [data, nowIso]);
 
-  const cohorts = useMemo(() => survivalByCohort(data), [data]);
-  const rows = useMemo(() => survivalGrid(cohorts), [cohorts]);
+  const horizon = Math.ceil(Math.max(...cohorts.map(c => c.curve.points[c.curve.points.length - 1].t)));
+  const height = width < 700 ? 340 : 440;
+  const pad = { left: 48, right: 12, top: 14, bottom: 48 };
+  const x = (t: number) => pad.left + (t / horizon) * (width - pad.left - pad.right);
+  const y = (s: number) => pad.top + (1 - s) * (height - pad.top - pad.bottom);
 
-  if (!mounted) return <div className="h-[400px]" aria-hidden />;
+  const path = (points: SurvivalPoint[]) =>
+    points.map((p, i) => (i === 0 ? `M${x(p.t)} ${y(p.s)}` : `H${x(p.t)}V${y(p.s)}`)).join('');
+
+  const pick = (event: React.PointerEvent) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const t = ((event.clientX - box.left - pad.left) / (width - pad.left - pad.right)) * horizon;
+    setAge(Math.min(horizon, Math.max(0, Math.round(t * 10) / 10)));
+  };
 
   return (
-    <div className="h-[400px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={rows} margin={{ top: 4, right: isMobile ? 10 : 24, left: isMobile ? 0 : 8, bottom: 16 }}>
-          <CartesianGrid stroke="hsl(var(--border))" strokeOpacity={0.7} vertical={false} />
-          <XAxis
-            type="number"
-            dataKey="t"
-            domain={[0, 'dataMax']}
-            tickCount={isMobile ? 6 : 11}
-            tickFormatter={(v: number) => v.toFixed(0)}
-            tick={axisTick}
-            tickLine={false}
-            axisLine={{ stroke: 'hsl(var(--border))' }}
-            label={{ value: 'Years since release', position: 'insideBottom', offset: -8, style: axisLabel }}
-          />
-          <YAxis
-            type="number"
-            domain={[0, 1]}
-            ticks={[0, 0.25, 0.5, 0.75, 1]}
-            tickFormatter={(v: number) => `${Math.round(v * 100)}%`}
-            tick={axisTick}
-            tickLine={false}
-            axisLine={false}
-            width={isMobile ? 32 : 42}
-            label={
-              isMobile
-                ? undefined
-                : { value: 'Share not yet h-matched', angle: -90, position: 'insideLeft', offset: 2, style: { ...axisLabel, textAnchor: 'middle' as const } }
-            }
-          />
-          <ReferenceLine
-            y={0.5}
-            stroke={MUTED}
-            strokeOpacity={0.6}
-            strokeDasharray="3 3"
-            label={{ value: 'median', position: 'right', fontSize: 10, fill: MUTED }}
-          />
-          <Tooltip
-            formatter={(value: number) => `${Math.round(value * 100)}%`}
-            labelFormatter={(value: number) => `${Number(value).toFixed(1)} years after release`}
-            contentStyle={{
-              backgroundColor: 'hsl(var(--popover))',
-              borderColor: 'hsl(var(--border))',
-              borderRadius: 4,
-              fontSize: 12,
-            }}
-            itemStyle={{ padding: 0 }}
-          />
-          <Legend verticalAlign="top" height={isMobile ? 52 : 28} iconType="plainline" wrapperStyle={{ fontSize: 11 }} />
-          {cohorts.map((cohort, index) => (
-            <Line
-              key={cohort.key}
-              type="stepAfter"
-              dataKey={cohort.key}
-              name={`${cohort.label} (n=${cohort.curve.n}, ${cohort.curve.events} h-matched)`}
-              stroke={COHORT_COLORS[index % COHORT_COLORS.length]}
-              strokeWidth={1.75}
-              dot={false}
-              activeDot={{ r: 3 }}
-              connectNulls={false}
-              isAnimationActive={false}
-            />
+    <div>
+      <div ref={ref}>
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="block h-auto w-full touch-pan-y"
+          role="img"
+          aria-label="Share of benchmarks not yet h-matched, by years since release, one step line per release period. The table below gives the values and the slider moves through the years."
+          onPointerMove={pick}
+          onPointerDown={pick}
+        >
+          {[0, 0.25, 0.5, 0.75, 1].map(s => (
+            <g key={s}>
+              <line x1={pad.left} x2={width - pad.right} y1={y(s)} y2={y(s)} stroke="var(--line)" />
+              <text x={pad.left - 8} y={y(s) + 5} textAnchor="end" fontSize={14} fill="var(--soft)">
+                {s * 100}%
+              </text>
+            </g>
           ))}
-        </ComposedChart>
-      </ResponsiveContainer>
+          <line x1={pad.left} x2={width - pad.right} y1={y(0.5)} y2={y(0.5)} stroke="var(--soft)" strokeWidth={1.5} strokeDasharray="6 4" />
+          <text x={width - pad.right} y={y(0.5) - 8} textAnchor="end" fontSize={14} fill="var(--soft)">
+            Half matched
+          </text>
+          {Array.from({ length: horizon + 1 }, (_, t) => (
+            <text key={t} x={x(t)} y={height - pad.bottom + 22} textAnchor="middle" fontSize={14} fill="var(--soft)">
+              {t}
+            </text>
+          ))}
+          <text x={(pad.left + width - pad.right) / 2} y={height - 4} textAnchor="middle" fontSize={14} fill="var(--soft)">
+            Years since release
+          </text>
+          <line x1={x(age)} x2={x(age)} y1={pad.top} y2={y(0)} stroke="var(--soft)" />
+          {cohorts.map((cohort, i) => (
+            <path key={cohort.key} d={path(cohort.curve.points)} fill="none" stroke={COLORS[i]} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+          ))}
+          {cohorts.map((cohort, i) => {
+            const share = shareAt(cohort.curve.points, age);
+            return share === null ? null : (
+              <circle key={cohort.key} cx={x(age)} cy={y(share)} r={5.5} fill={COLORS[i]} stroke="var(--bg)" strokeWidth={2} />
+            );
+          })}
+        </svg>
+      </div>
+      <label className="mt-3 flex flex-col gap-x-6 gap-y-1 md:flex-row md:items-center">
+        <span className="shrink-0 font-medium">{plainYears(age)} after release</span>
+        <input
+          type="range"
+          className="stepper md:max-w-80"
+          min={0}
+          max={horizon}
+          step={0.1}
+          value={age}
+          onChange={event => setAge(Number(event.target.value))}
+          aria-label="Years after release"
+          aria-valuetext={`${plainYears(age)} after release. ${cohorts
+            .map(c => `Released ${c.label}: ${percent(shareAt(c.curve.points, age))} not yet matched`)
+            .join('. ')}`}
+        />
+      </label>
+      <table className="mt-4 w-full text-left max-md:text-[15px]">
+        <caption className="sr-only">Values for each release period at the chosen age</caption>
+        <thead className="text-[15px] text-soft">
+          <tr className="border-b">
+            <th scope="col" className="py-2 pr-3 font-medium">Released</th>
+            <th scope="col" className="py-2 pr-3 font-medium">Matched</th>
+            <th scope="col" className="py-2 pr-3 font-medium">Not yet<span className="max-md:sr-only"> at this age</span></th>
+            <th scope="col" className="py-2 font-medium">Median</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cohorts.map((cohort, i) => (
+            <tr key={cohort.key} className="border-b">
+              <th scope="row" className="whitespace-nowrap py-2.5 pr-3 font-medium">
+                <span className="mr-2 inline-block h-1 w-3 rounded-full align-middle md:w-5" style={{ background: COLORS[i] }} />
+                {cohort.label}
+              </th>
+              <td className="whitespace-nowrap py-2.5 pr-3">
+                {cohort.curve.events} of {cohort.curve.n}
+              </td>
+              <td className="py-2.5 pr-3 font-semibold">{percent(shareAt(cohort.curve.points, age))}</td>
+              <td className="py-2.5">{cohort.curve.median === null ? 'not reached' : plainYears(cohort.curve.median)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

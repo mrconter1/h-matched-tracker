@@ -40,7 +40,7 @@ Then open http://localhost:3000.
 
 ## Built with
 
-Next.js 15, React, TypeScript, Tailwind CSS, Recharts and shadcn/ui.
+Next.js 15, React, TypeScript, and Tailwind CSS. The charts are plain SVG components with no chart library.
 
 ## Contact
 

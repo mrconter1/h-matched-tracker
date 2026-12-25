@@ -1,158 +1,130 @@
 "use client"
 
-import React, { useMemo } from 'react';
-import {
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  ReferenceLine,
-  ResponsiveContainer,
-  Scatter,
-  Tooltip,
-  type TooltipProps,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import type { Props as RechartsScatterProps } from 'recharts/types/component/DefaultLegendContent';
+import React, { useMemo, useState } from 'react';
 import type { Benchmark } from '@/data/benchmarks';
-import { calculateTrendLine, formatDurationShort, prepareScatterData, type ScatterPoint } from '@/lib/benchmarkStats';
-import { useIsMobile, useMounted } from '@/lib/useMediaQuery';
+import { calculateTrendLine, prepareScatterData } from '@/lib/benchmarkStats';
+import { formatDurationLong, yearOf } from '@/lib/timeline';
+import { useWidth } from '@/lib/useWidth';
 
-const INK = 'hsl(var(--foreground))';
-const MUTED = 'hsl(var(--muted-foreground))';
-const BRAND = 'hsl(var(--brand))';
+type Anchor = 'start' | 'middle' | 'end';
+type Box = { x0: number; y0: number; x1: number; y1: number };
+const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 
-const axisTick = { fontSize: 11, fill: MUTED };
-const axisLabel = { fontSize: 11, fill: MUTED };
-
-type ShapeProps = RechartsScatterProps & { cx?: number; cy?: number; payload: ScatterPoint };
-type TooltipPayload = { payload: ScatterPoint };
-
-function PointTooltip({ active, payload }: TooltipProps<number, string> & { payload?: TooltipPayload[] }) {
-  const point = active && payload?.find(p => p.payload?.name)?.payload;
-  if (!point) return null;
-  return (
-    <div className="rounded border border-border bg-popover text-popover-foreground p-3 text-xs shadow-lg">
-      <p className="font-medium">
-        {point.name}
-        {point.contested && <span className="ml-1.5 text-muted-foreground">(contested)</span>}
-      </p>
-      <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-muted-foreground">
-        <dt>Released</dt>
-        <dd className="tabular text-foreground">{point.releaseDate}</dd>
-        <dt>H-matched</dt>
-        <dd className="tabular text-foreground">{point.solvedDate}</dd>
-        {point.model && (
-          <>
-            <dt>By</dt>
-            <dd className="text-foreground">{point.model}</dd>
-          </>
-        )}
-        <dt>Interval</dt>
-        <dd className="tabular font-medium text-foreground">{formatDurationShort(point.timeToSolve)}</dd>
-      </dl>
-    </div>
-  );
-}
-
-export function TimeToSolveChart({ data }: { data: Benchmark[] }) {
-  const isMobile = useIsMobile();
-  const mounted = useMounted();
-
+export function TimeToSolveChart({ data, nowIso }: { data: Benchmark[]; nowIso: string }) {
+  const [ref, width] = useWidth<HTMLDivElement>(1176);
+  const [active, setActive] = useState<number | null>(null);
   const points = useMemo(() => prepareScatterData(data), [data]);
-  const bounds = useMemo(() => {
-    const thisYear = new Date().getUTCFullYear();
-    return {
-      minX: Math.floor(Math.min(...points.map(p => p.released))) - 1,
-      maxX: thisYear + 1,
-      minY: -1,
-      maxY: Math.ceil(Math.max(...points.map(p => p.timeToSolve))) + 1,
-    };
-  }, [points]);
-  const trend = useMemo(() => calculateTrendLine(points, bounds), [points, bounds]);
 
-  const xTicks = useMemo(() => {
-    const ticks: number[] = [];
-    const step = isMobile ? 5 : 2;
-    for (let x = Math.ceil(bounds.minX / step) * step; x <= bounds.maxX; x += step) ticks.push(x);
-    return ticks;
-  }, [bounds, isMobile]);
+  const compact = width < 700;
+  const height = compact ? 380 : 520;
+  const pad = { left: 36, right: compact ? 14 : 34, top: 20, bottom: 48 };
+  const bounds = {
+    minX: 2008,
+    maxX: Math.ceil(yearOf(nowIso)),
+    minY: -1,
+    maxY: Math.ceil(Math.max(...points.map(p => p.timeToSolve))) + 1,
+  };
+  const x = (v: number) => pad.left + ((v - bounds.minX) / (bounds.maxX - bounds.minX)) * (width - pad.left - pad.right);
+  const y = (v: number) => pad.top + ((bounds.maxY - v) / (bounds.maxY - bounds.minY)) * (height - pad.top - pad.bottom);
+  const trend = calculateTrendLine(points, bounds);
 
-  if (!mounted) return <div className="h-[400px]" aria-hidden />;
+  // Names are placed only where they fit: each tries four spots around its dot
+  // and is dropped if all are taken. Dropped names are one hover away.
+  const dots: Box[] = points.map(p => ({ x0: x(p.released) - 7, x1: x(p.released) + 7, y0: y(p.timeToSolve) - 7, y1: y(p.timeToSolve) + 7 }));
+  const taken: Box[] = [];
+  const labels = points
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => Number(b.p.isLatest) - Number(a.p.isLatest) || b.p.timeToSolve - a.p.timeToSolve)
+    .flatMap(({ p, i }) => {
+      const w = p.name.length * 8.2;
+      const cx = x(p.released);
+      const cy = y(p.timeToSolve);
+      const spots: [number, number, Anchor][] = [[cx + 10, cy - 9, 'start'], [cx - 10, cy - 9, 'end'], [cx, cy - 27, 'middle'], [cx, cy + 9, 'middle']];
+      for (const [lx, ly, anchor] of spots) {
+        const x0 = anchor === 'start' ? lx : anchor === 'end' ? lx - w : lx - w / 2;
+        const box = { x0, x1: x0 + w, y0: ly, y1: ly + 18 };
+        const inside = box.x0 > pad.left && box.x1 < width && box.y0 > 0 && box.y1 < height - pad.bottom;
+        if (inside && !taken.some(t => overlaps(t, box)) && !dots.some((d, k) => k !== i && overlaps(d, box))) {
+          taken.push(box);
+          return [{ i, name: p.name, x: lx, y: ly + 14, anchor }];
+        }
+      }
+      return [];
+    });
+
+  const pick = (event: React.PointerEvent) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const px = event.clientX - box.left;
+    const py = event.clientY - box.top;
+    const distance = (p: (typeof points)[number]) => Math.hypot(x(p.released) - px, y(p.timeToSolve) - py);
+    const nearest = points.reduce((best, p, i) => (distance(p) < distance(points[best]) ? i : best), 0);
+    setActive(distance(points[nearest]) < 44 ? nearest : null);
+  };
+
+  const shown = active ?? Math.max(0, points.findIndex(p => p.isLatest));
+  const point = points[shown];
+  const sentence = `${point.name}, released ${point.releaseDate}, ${
+    point.timeToSolve < 0 ? formatDurationLong(point.timeToSolve) : formatDurationLong(point.timeToSolve) + ' to human level'
+  }${point.model ? `, by ${point.model}` : ''}${point.contested ? ' (contested)' : ''}`;
+
+  const step = compact ? 4 : 2;
+  const years: number[] = [];
+  for (let v = bounds.minX; v <= bounds.maxX; v += step) years.push(v);
 
   return (
-    <div className="h-[400px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart margin={{ top: 20, right: isMobile ? 10 : 24, left: isMobile ? 0 : 8, bottom: 16 }}>
-          <CartesianGrid stroke="hsl(var(--border))" strokeOpacity={0.7} vertical={false} />
-          <ReferenceLine y={0} stroke={MUTED} strokeDasharray="3 3" strokeOpacity={0.7} />
-          <XAxis
-            type="number"
-            dataKey="released"
-            domain={[bounds.minX, bounds.maxX]}
-            ticks={xTicks}
-            tick={axisTick}
-            tickLine={false}
-            axisLine={{ stroke: 'hsl(var(--border))' }}
-            label={{ value: 'Benchmark release year', position: 'insideBottom', offset: -8, style: axisLabel }}
-          />
-          <YAxis
-            type="number"
-            dataKey="timeToSolve"
-            domain={[bounds.minY, bounds.maxY]}
-            tickCount={bounds.maxY - bounds.minY + 1}
-            tick={axisTick}
-            tickLine={false}
-            axisLine={false}
-            width={isMobile ? 26 : 40}
-            label={
-              isMobile
-                ? undefined
-                : { value: 'Years to h-match', angle: -90, position: 'insideLeft', offset: 2, style: { ...axisLabel, textAnchor: 'middle' as const } }
-            }
-          />
-          <Tooltip content={<PointTooltip />} cursor={{ stroke: 'hsl(var(--border))' }} />
+    <div>
+      <div ref={ref}>
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="block h-auto w-full touch-pan-y"
+          role="img"
+          aria-label={`Scatter plot of ${points.length} h-matched benchmarks: release year against years until h-matched. The slider below reads them one by one.`}
+          onPointerMove={pick}
+          onPointerDown={pick}
+          onPointerLeave={() => setActive(null)}
+        >
+          {Array.from({ length: Math.floor(bounds.maxY / 2) + 1 }, (_, i) => i * 2).map(v => (
+            <g key={v}>
+              <line x1={pad.left} x2={width - pad.right} y1={y(v)} y2={y(v)} stroke="var(--line)" />
+              <text x={pad.left - 10} y={y(v) + 5} textAnchor="end" fontSize={14} fill="var(--soft)">{v}</text>
+            </g>
+          ))}
+          {years.map(v => (
+            <text key={v} x={x(v)} y={height - pad.bottom + 24} textAnchor="middle" fontSize={14} fill="var(--soft)">{v}</text>
+          ))}
+          <text x={(pad.left + width) / 2} y={height - 4} textAnchor="middle" fontSize={14} fill="var(--soft)">Benchmark release year</text>
           {trend.length === 2 && (
-            <Line
-              type="linear"
-              dataKey="trend"
-              data={trend}
-              stroke={MUTED}
-              strokeWidth={1}
-              strokeDasharray="5 4"
-              dot={false}
-              activeDot={false}
-              isAnimationActive={false}
-            />
+            <line x1={x(trend[0].released)} y1={y(trend[0].trend)} x2={x(trend[1].released)} y2={y(trend[1].trend)} stroke="var(--soft)" strokeWidth={1.5} strokeDasharray="6 4" />
           )}
-          <Scatter
-            data={points}
-            dataKey="timeToSolve"
-            isAnimationActive={false}
-            label={
-              isMobile
-                ? false
-                : { dataKey: 'name', position: 'top', offset: 8, fill: MUTED, fontSize: 9 }
-            }
-            shape={(props: RechartsScatterProps) => {
-              const { cx, cy, payload } = props as ShapeProps;
-              const r = 3.5;
-              // Open circle for a contested h-match, filled for a clean one, brand for the newest.
-              return (
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={payload.isLatest ? r + 1 : r}
-                  fill={payload.contested ? 'hsl(var(--card))' : payload.isLatest ? BRAND : INK}
-                  stroke={payload.isLatest ? BRAND : INK}
-                  strokeWidth={1}
-                  className="cursor-pointer"
-                />
-              );
-            }}
-          />
-        </ComposedChart>
-      </ResponsiveContainer>
+          {points.map((p, i) => (
+            <circle
+              key={p.name}
+              cx={x(p.released)}
+              cy={y(p.timeToSolve)}
+              r={i === shown ? 8 : 5}
+              fill={p.contested ? 'var(--bg)' : 'var(--matched)'}
+              stroke={p.contested ? 'var(--matched)' : 'var(--bg)'}
+              strokeWidth={2}
+            />
+          ))}
+          {labels.map(l => (
+            <text key={l.name} x={l.x} y={l.y} textAnchor={l.anchor} stroke="var(--bg)" strokeWidth={4} paintOrder="stroke" fontSize={14} fill="var(--ink)" fontWeight={l.i === shown ? 700 : 400}>{l.name}</text>
+          ))}
+        </svg>
+      </div>
+      <div className="mt-3 flex flex-col gap-x-8 gap-y-2 border-t pt-4 md:flex-row md:items-center">
+        <input
+          type="range"
+          className="stepper md:max-w-60"
+          min={0}
+          max={points.length - 1}
+          value={shown}
+          onChange={event => setActive(Number(event.target.value))}
+          aria-label="Step through the h-matched benchmarks, oldest first"
+          aria-valuetext={sentence}
+        />
+        <p className="min-h-[3.4em] flex-1 md:min-h-0">{sentence}.</p>
+      </div>
     </div>
   );
 }

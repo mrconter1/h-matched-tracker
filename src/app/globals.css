@@ -5,100 +5,173 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* Paper: a warm off-white ground with near-black text, as close to print as a screen gets. */
-    --background: 40 24% 98%;
-    --foreground: 220 14% 13%;
-    --card: 0 0% 100%;
-    --card-foreground: 220 14% 13%;
-    --popover: 40 24% 99%;
-    --popover-foreground: 220 14% 13%;
-    --primary: 220 14% 16%;
-    --primary-foreground: 40 24% 98%;
-    --secondary: 40 12% 94%;
-    --secondary-foreground: 220 14% 16%;
-    --muted: 40 12% 94%;
-    --muted-foreground: 220 8% 42%;
-    --accent: 40 12% 93%;
-    --accent-foreground: 220 14% 16%;
-    --destructive: 0 62% 45%;
-    --destructive-foreground: 40 24% 98%;
-    --border: 35 12% 87%;
-    --input: 35 12% 87%;
-    --ring: 220 40% 45%;
-    /* One restrained accent, reserved for data and links - never for decoration. */
-    --brand: 220 45% 42%;
-    --brand-foreground: 0 0% 100%;
-    /* Cohort curves: four steps of one hue, oldest lightest. */
-    --chart-1: 220 10% 58%;
-    --chart-2: 220 26% 46%;
-    --chart-3: 220 44% 38%;
-    --chart-4: 220 60% 29%;
-    --radius: 0.25rem;
+    --bg: #ffffff;
+    --panel: #f1f5f3;
+    --ink: #10201c;
+    --soft: #50615c;
+    --line: #d5dfdb;
+    --matched: #007863;
+    --open: #e2503a;
+    --unknown: #7a8a85;
+    /* The hero is the same deep green in both themes. */
+    --field: #00463c;
+    --field-ink: #ffffff;
+    --field-soft: #bcd6cf;
+    --field-line: #1f6358;
+    --field-matched: #b9dd4e;
+    --field-open: #ff7a64;
+    --field-unknown: #86aaa2;
+    /* Release cohorts: one hue, oldest lightest, newest strongest. */
+    --cohort-1: #8fbcb0;
+    --cohort-2: #4f9c8b;
+    --cohort-3: #007562;
+    --cohort-4: #00352d;
   }
-
   .dark {
     color-scheme: dark;
-    --background: 220 12% 9%;
-    --foreground: 210 12% 91%;
-    --card: 220 12% 11%;
-    --card-foreground: 210 12% 91%;
-    --popover: 220 12% 12%;
-    --popover-foreground: 210 12% 91%;
-    --primary: 210 12% 91%;
-    --primary-foreground: 220 14% 13%;
-    --secondary: 220 10% 17%;
-    --secondary-foreground: 210 12% 91%;
-    --muted: 220 10% 16%;
-    --muted-foreground: 215 10% 60%;
-    --accent: 220 10% 17%;
-    --accent-foreground: 210 12% 91%;
-    --destructive: 0 55% 48%;
-    --destructive-foreground: 210 12% 91%;
-    --border: 220 8% 20%;
-    --input: 220 8% 20%;
-    --ring: 212 45% 60%;
-    --brand: 212 55% 65%;
-    --brand-foreground: 220 14% 13%;
-    --chart-1: 220 8% 56%;
-    --chart-2: 215 24% 64%;
-    --chart-3: 212 44% 70%;
-    --chart-4: 210 68% 76%;
+    --bg: #0c1513;
+    --panel: #15211e;
+    --ink: #e8f0ed;
+    --soft: #a0b2ac;
+    --line: #293a35;
+    --matched: #1fa88c;
+    --open: #f0705a;
+    --unknown: #82938e;
+    --field: #00352d;
+    --cohort-1: #2f6a5d;
+    --cohort-2: #2f9680;
+    --cohort-3: #5cc9b0;
+    --cohort-4: #d3f6ec;
   }
-}
 
-@layer base {
   * {
-    @apply border-border;
+    @apply border-line;
   }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-bg font-sans text-[17px] leading-relaxed text-ink antialiased;
   }
-  /* Numbers line up in columns; that is most of what makes a table read as a table. */
-  table,
-  .tabular {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  table {
     font-variant-numeric: tabular-nums;
   }
+  :focus-visible {
+    outline: 3px solid var(--matched);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .on-field :focus-visible {
+    outline-color: var(--field-matched);
+  }
   ::selection {
-    background: hsl(var(--brand) / 0.18);
+    background: color-mix(in srgb, var(--matched) 28%, transparent);
   }
 }
 
 @layer components {
-  /* Section and figure headings: serif, the one typographic signal that this is a paper. */
-  .heading {
-    font-family: var(--font-serif), Georgia, "Times New Roman", serif;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+  .wrap {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
   }
-  /* Column headers and field labels. */
-  .label {
-    @apply text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground;
+  .link {
+    @apply font-medium text-matched underline decoration-1 underline-offset-4 hover:decoration-2;
   }
-  /* A horizontal rule with the weight of a printed one. */
-  .rule {
-    @apply border-t border-border;
+  .btn {
+    @apply inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-bg px-5 text-base font-medium transition-colors hover:border-ink;
+  }
+  .field-input {
+    @apply h-11 rounded-full border border-line bg-bg px-5 text-base text-ink placeholder:text-soft hover:border-soft;
+  }
+  .note sup {
+    @apply text-xs text-soft;
+  }
+  /* A native slider laid under a chart: arrow keys step through the data and
+     the browser announces each point, with no custom key handling. */
+  .stepper {
+    @apply h-6 w-full cursor-pointer;
+    accent-color: var(--matched);
+  }
+  .on-field .stepper {
+    accent-color: var(--field-matched);
+  }
+}
+
+/* Reading progress, driven by the scroll position itself. No JavaScript. */
+.progress {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      display: block;
+      transform-origin: left;
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  /* The hero lines are drawn once, left to right, the way time passed. */
+  .draw {
+    animation: draw 1.4s cubic-bezier(0.3, 0, 0.1, 1) both;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.3s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -2% 0 -2%);
+  }
+}
+
+/* The benchmark table becomes stacked records on a phone. */
+@media (max-width: 767px) {
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack,
+  .stack tbody,
+  .stack tr,
+  .stack td,
+  .stack th {
+    display: block;
+  }
+}
+@media print {
+  .no-print {
+    display: none;
   }
 }
