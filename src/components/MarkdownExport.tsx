@@ -2,6 +2,9 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Download, X } from 'lucide-react';
+import { benchmarkData } from '@/data/benchmarks';
+import { calculateGlobalStats } from '@/lib/benchmarkStats';
+import { buildBenchmarksMarkdown } from '@/lib/markdown';
 
 type CopyState = 'idle' | 'copied' | 'error';
 
@@ -23,13 +26,12 @@ const legacyCopy = (text: string) => {
   }
 };
 
-type MarkdownExportProps = {
-  /** Built lazily so the document is only rendered when a button is pressed. */
-  getMarkdown: () => string;
-  fileName?: string;
-};
-
-export function MarkdownExport({ getMarkdown, fileName = 'h-matched-tracker.md' }: MarkdownExportProps) {
+export function MarkdownExport({ nowIso, fileName = 'h-matched-tracker.md' }: { nowIso: string; fileName?: string }) {
+  // Built only when a button is pressed.
+  const getMarkdown = () => {
+    const now = new Date(nowIso);
+    return buildBenchmarksMarkdown(benchmarkData, calculateGlobalStats(benchmarkData, now), now);
+  };
   const [copyState, setCopyState] = useState<CopyState>('idle');
   const resetTimer = useRef<number | null>(null);
 
@@ -74,40 +76,22 @@ export function MarkdownExport({ getMarkdown, fileName = 'h-matched-tracker.md' 
     URL.revokeObjectURL(url);
   };
 
+  const CopyIcon = copyState === 'copied' ? Check : copyState === 'error' ? X : Copy;
   return (
-    <div className="p-5">
-      <h3 className="heading text-[15px]">Export</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        The whole table as one Markdown document: the summary statistics, the survival table by cohort, both benchmark
-        lists, and every per-benchmark note with its references.
+    <div>
+      <h3 className="text-xl font-semibold">Export everything</h3>
+      <p className="mt-1.5 text-soft">
+        You get one Markdown document with the statistics, both benchmark lists, and every note with its references.
       </p>
-      <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-live="polite"
-          className="inline-flex items-center gap-1.5 text-brand underline underline-offset-4"
-        >
-          {copyState === 'copied' ? (
-            <>
-              <Check className="h-3.5 w-3.5" /> Copied
-            </>
-          ) : copyState === 'error' ? (
-            <>
-              <X className="h-3.5 w-3.5" /> Copy failed
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5" /> Copy to clipboard
-            </>
-          )}
+      <p className="mt-4 flex flex-wrap gap-3">
+        <button type="button" onClick={handleCopy} className="btn">
+          <CopyIcon aria-hidden className="h-4 w-4" />
+          <span aria-live="polite">
+            {copyState === 'copied' ? 'Copied' : copyState === 'error' ? 'Copy failed' : 'Copy as Markdown'}
+          </span>
         </button>
-        <button
-          type="button"
-          onClick={handleDownload}
-          className="inline-flex items-center gap-1.5 text-brand underline underline-offset-4"
-        >
-          <Download className="h-3.5 w-3.5" /> Download .md
+        <button type="button" onClick={handleDownload} className="btn">
+          <Download aria-hidden className="h-4 w-4" /> Download file
         </button>
       </p>
     </div>
