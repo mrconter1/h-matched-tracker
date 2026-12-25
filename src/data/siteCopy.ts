@@ -1,7 +1,7 @@
 export const SITE_TITLE = "h-matched Tracker";
 
 export const SITE_TAGLINE =
-  "Measuring the shrinking gap between AI benchmark release and human-level achievement";
+  "Measuring the gap between AI benchmark release and human-level achievement";
 
 export const SITE_URL = "https://h-matched.vercel.app";
 
@@ -17,11 +17,11 @@ export const ABOUT_SECTIONS: AboutSection[] = [
   },
   {
     heading: "Why track this?",
-    body: "By monitoring how quickly benchmarks become h-matched, we can observe the accelerating pace of AI capabilities. If this time reaches zero, it would indicate a critical milestone where creating benchmarks that humans can outperform AI systems becomes virtually impossible.",
+    body: "By monitoring how quickly benchmarks become h-matched, we can see whether AI is catching up faster than before. If this time reaches zero, it would indicate a critical milestone where creating benchmarks that humans can outperform AI systems becomes virtually impossible.",
   },
   {
     heading: "What does this mean?",
-    body: "The shrinking time-to-solve for new benchmarks suggests an acceleration in AI capabilities. This metric helps visualize how quickly AI systems are catching up to human-level performance across various tasks and domains.",
+    body: "The benchmarks matched so far make recent years look much faster, but that is mostly because slow ones released recently cannot be in that group yet. When the open benchmarks are counted too, the data does not show a clear speed-up by release year. What does show is that benchmarks where people score above 90% last longer than the rest.",
   },
   {
     heading: "How the h-match date is chosen",
@@ -29,6 +29,6 @@ export const ABOUT_SECTIONS: AboutSection[] = [
   },
   {
     heading: "What a human baseline has to be",
-    body: "A published number, measured on humans, on the same metric and split that models are scored on. Not an estimated ceiling, not a pass mark, not inter-annotator agreement, and not a model's own score. That last one is not hypothetical: three benchmarks in the excluded list circulate a model's score as the human baseline, and one of them was on this page until it was checked.",
+    body: "A published number, measured on humans, on the same metric and split that models are scored on. Not an estimated ceiling, not a pass mark, not inter-annotator agreement, and not a model's own score. That last one is not hypothetical: some benchmarks in the excluded list circulate a model's score as the human baseline, and one of them was on this page until it was checked.",
   },
 ];

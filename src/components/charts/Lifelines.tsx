@@ -18,16 +18,17 @@ export function Lifelines({ data, nowIso }: { data: Benchmark[]; nowIso: string 
   const items = useMemo(() => [...data].sort((a, b) => a.release.localeCompare(b.release)), [data]);
 
   const compact = width < 700;
-  const row = compact ? 7 : 9.5;
+  const row = compact ? 4.6 : 5.6;
   const top = 34;
   const height = top + items.length * row + 12;
-  const from = 2009;
+  const from = 2007;
   const today = yearOf(now);
   const right = compact ? 8 : 14;
-  const x = (year: number) => 4 + ((year - from) / (today - from)) * (width - 4 - right);
+  // The few benchmarks older than the axis start at its left edge.
+  const x = (year: number) => 4 + ((Math.max(year, from) - from) / (today - from)) * (width - 4 - right);
 
   const ticks: number[] = [];
-  for (let year = from; year < today - (compact ? 3 : 0.7); year += compact ? 4 : 2) ticks.push(year);
+  for (let year = from + 1; year < today - (compact ? 3 : 0.7); year += compact ? 4 : 2) ticks.push(year);
 
   const pick = (event: React.PointerEvent) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -59,8 +60,8 @@ export function Lifelines({ data, nowIso }: { data: Benchmark[]; nowIso: string 
           {ticks.map(year => (
             <g key={year}>
               {/* Early grid lines stop above the page title that sits in the corner. */}
-              <line x1={x(year)} x2={x(year)} y1={24} y2={!compact && year < 2017 ? top + row * 5 : height} stroke="var(--field-line)" />
-              <text x={x(year)} y={14} fill="var(--field-soft)" fontSize={14} textAnchor={year === from ? 'start' : 'middle'}>
+              <line x1={x(year)} x2={x(year)} y1={24} y2={!compact && x(year) < width * 0.47 ? top + row * 12 : height} stroke="var(--field-line)" />
+              <text x={x(year)} y={14} fill="var(--field-soft)" fontSize={14} textAnchor="middle">
                 {year}
               </text>
             </g>
@@ -76,13 +77,13 @@ export function Lifelines({ data, nowIso }: { data: Benchmark[]; nowIso: string 
               const start = x(yearOf(item.release));
               const on = i === shown;
               const dim = active !== null && !on ? 0.4 : 1;
-              const stroke = on ? 3.5 : compact ? 2 : 2.5;
+              const stroke = on ? 3.5 : compact ? 1.5 : 2;
               if (status === 'solved') {
                 const end = x(yearOf(item.solved.date as string));
                 return (
                   <g key={item.benchmark} opacity={dim}>
                     <line x1={start} x2={end} y1={y} y2={y} stroke="var(--field-matched)" strokeWidth={stroke} strokeLinecap="round" />
-                    <circle cx={end} cy={y} r={on ? 5.5 : compact ? 2.8 : 3.6} fill="var(--field-matched)" />
+                    <circle cx={end} cy={y} r={on ? 5.5 : compact ? 2.1 : 2.7} fill="var(--field-matched)" />
                   </g>
                 );
               }

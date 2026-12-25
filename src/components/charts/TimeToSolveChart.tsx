@@ -19,9 +19,9 @@ export function TimeToSolveChart({ data, nowIso }: { data: Benchmark[]; nowIso: 
   const height = compact ? 380 : 520;
   const pad = { left: 36, right: compact ? 14 : 34, top: 20, bottom: 48 };
   const bounds = {
-    minX: 2008,
+    minX: Math.floor((Math.min(...points.map(p => p.released)) - 0.5) / 2) * 2,
     maxX: Math.ceil(yearOf(nowIso)),
-    minY: -1,
+    minY: Math.min(-1, Math.floor(Math.min(...points.map(p => p.timeToSolve))) - 0.5),
     maxY: Math.ceil(Math.max(...points.map(p => p.timeToSolve))) + 1,
   };
   const x = (v: number) => pad.left + ((v - bounds.minX) / (bounds.maxX - bounds.minX)) * (width - pad.left - pad.right);
@@ -83,7 +83,7 @@ export function TimeToSolveChart({ data, nowIso }: { data: Benchmark[]; nowIso: 
           onPointerDown={pick}
           onPointerLeave={() => setActive(null)}
         >
-          {Array.from({ length: Math.floor(bounds.maxY / 2) + 1 }, (_, i) => i * 2).map(v => (
+          {Array.from({ length: Math.floor(bounds.maxY / 2) + 2 }, (_, i) => i * 2 - 2).filter(v => v > bounds.minY).map(v => (
             <g key={v}>
               <line x1={pad.left} x2={width - pad.right} y1={y(v)} y2={y(v)} stroke="var(--line)" />
               <text x={pad.left - 10} y={y(v) + 5} textAnchor="end" fontSize={14} fill="var(--soft)">{v}</text>

@@ -15,8 +15,9 @@ export default function OpengraphImage() {
   const now = new Date();
   const median = calculateGlobalStats(benchmarkData, now).survivalMedianYears;
   const today = yearOf(now);
-  const x = (year: number) => 40 + ((year - 2009) / (today - 2009)) * 1120;
+  const x = (year: number) => 40 + ((Math.max(year, 2007) - 2007) / (today - 2007)) * 1120;
   const items = [...benchmarkData].sort((a, b) => a.release.localeCompare(b.release));
+  const row = 570 / items.length;
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', background: '#00463c', color: '#fff', position: 'relative' }}>
@@ -29,9 +30,9 @@ export default function OpengraphImage() {
               style={{
                 position: 'absolute',
                 left: Math.min(start, end),
-                top: 30 + i * 9.1,
+                top: 30 + i * row,
                 width: Math.max(4, Math.abs(end - start)),
-                height: 4,
+                height: Math.min(4, row * 0.6),
                 borderRadius: 2,
                 background: COLORS[getStatus(item)],
               }}

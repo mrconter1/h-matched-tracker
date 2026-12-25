@@ -58,7 +58,7 @@ export function SurvivalChart({ data, nowIso }: { data: Benchmark[]; nowIso: str
           <text x={width - pad.right} y={y(0.5) - 8} textAnchor="end" fontSize={14} fill="var(--soft)">
             Half matched
           </text>
-          {Array.from({ length: horizon + 1 }, (_, t) => (
+          {Array.from({ length: horizon + 1 }, (_, t) => t).filter(t => width >= 700 || t % 2 === 0).map(t => (
             <text key={t} x={x(t)} y={height - pad.bottom + 22} textAnchor="middle" fontSize={14} fill="var(--soft)">
               {t}
             </text>
