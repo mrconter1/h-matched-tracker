@@ -3,7 +3,7 @@
  *
  * The tracker needs one thing: a published human score, measured on the same
  * metric and split that models are scored on. A surprising number of widely
- * quoted "human baselines" are not that. Three of the entries below are a
+ * quoted "human baselines" are not that. Some of the entries below are a
  * model's own score being passed around as the human number, and one of those
  * was live on this site until it was checked.
  *
@@ -97,14 +97,6 @@ export const rejectedBenchmarks: RejectedBenchmark[] = [
     sourceUrl: 'https://arxiv.org/abs/2009.13081',
   },
   {
-    benchmark: 'DocVQA',
-    reason: 'metric-mismatch',
-    quoted: '94.36 ANLS',
-    detail:
-      'The paper reports two human numbers: 0.981 ANLS and 94.36% accuracy. The 94.36 figure is the accuracy one, routinely quoted against model ANLS scores. Compared correctly, the best systems are around 0.971 ANLS and the benchmark is not yet h-matched.',
-    sourceUrl: 'https://arxiv.org/abs/2007.00398',
-  },
-  {
     benchmark: 'BigCodeBench',
     reason: 'self-assessed',
     quoted: '97%',
@@ -142,27 +134,11 @@ export const rejectedBenchmarks: RejectedBenchmark[] = [
     sourceUrl: 'https://arcprize.org/arc-agi/2',
   },
   {
-    benchmark: 'Windows Agent Arena',
-    reason: 'ceiling',
-    quoted: '74.5%',
-    detail:
-      'Reported from a single casual user over roughly ninety minutes. Too thin to treat as a population baseline, though the benchmark is otherwise a good fit.',
-    sourceUrl: 'https://arxiv.org/abs/2409.08264',
-  },
-  {
     benchmark: 'MLE-bench',
     reason: 'out-of-scope',
     detail:
       'The human reference is Kaggle medal thresholds across 75 separate competitions. Real and meaningful, but it is 75 baselines on 75 metrics rather than one number to cross.',
     sourceUrl: 'https://arxiv.org/abs/2410.07095',
-  },
-  {
-    benchmark: 'BrowseComp',
-    reason: 'threshold',
-    quoted: '29.2%',
-    detail:
-      'A bounded-effort solve rate: what trainers managed within a few hours, not what people can do. It was passed almost immediately, which says more about the bar than the systems.',
-    sourceUrl: 'https://openai.com/index/browsecomp/',
   },
   {
     benchmark: 'AGIEval',
@@ -172,10 +148,71 @@ export const rejectedBenchmarks: RejectedBenchmark[] = [
     sourceUrl: 'https://arxiv.org/abs/2304.06364',
   },
   {
+    benchmark: 'MMLU',
+    reason: 'ceiling',
+    quoted: '89.8%',
+    detail:
+      'The 89.8 is an estimate by the authors, built from exam results at the 95th percentile and an educated guess where those were missing. Nobody sat the test for it. The only measured human score is 34.5%, from Mechanical Turk workers, and GPT-3 was above that in the first version of the paper. This entry was on this tracker until December 2026.',
+    sourceUrl: 'https://arxiv.org/abs/2009.03300',
+  },
+  {
+    benchmark: 'HumanEval',
+    reason: 'none',
+    detail:
+      'The original paper gives no human pass rate, and we found no measured one elsewhere. A later paper only states that a certain model score is human level. This entry was on this tracker until December 2026.',
+    sourceUrl: 'https://arxiv.org/abs/2107.03374',
+  },
+  {
+    benchmark: 'Adversarial NLI',
+    reason: 'unsourced',
+    detail:
+      'The paper gives no human accuracy. The number that was on this tracker until December 2026 belongs to Abductive NLI, a different benchmark with a similar short name, which is now tracked instead.',
+    sourceUrl: 'https://arxiv.org/abs/1910.14599',
+  },
+  {
+    benchmark: 'GDPval',
+    reason: 'percentile',
+    quoted: '50%',
+    detail:
+      'Models are compared in pairs with the work of experts, so 50% means a tie by definition. It is not a score that people were measured at.',
+    sourceUrl: 'https://arxiv.org/abs/2510.04374',
+  },
+  {
+    benchmark: 'NarrativeQA',
+    reason: 'metric-mismatch',
+    quoted: '57.02 ROUGE-L',
+    detail:
+      'The human score is one written reference answer scored against the other, while models are scored against both. It is the same construction as COCO Captions, and the same objection.',
+    sourceUrl: 'https://arxiv.org/abs/1712.07040',
+  },
+  {
+    benchmark: 'NLVR2',
+    reason: 'agreement',
+    quoted: '96.1%',
+    detail:
+      'The figure is how often workers agreed with the original label, after examples with low agreement had been removed. The authors say it is not fully comparable with model scores.',
+    sourceUrl: 'https://arxiv.org/abs/1811.00491',
+  },
+  {
+    benchmark: 'DVQA',
+    reason: 'out-of-scope',
+    quoted: '88.18%',
+    detail:
+      'The human score comes from a later paper, and the only model score above it was given the exact text of each chart. We could not show whether the benchmark is matched or open.',
+    sourceUrl: 'https://arxiv.org/abs/1801.08163',
+  },
+  {
+    benchmark: 'PhAIL',
+    reason: 'out-of-scope',
+    quoted: '95.6%',
+    detail:
+      'All scores, including the human one, are recalculated as new tasks and runs are added, so there is no fixed score to reach.',
+  },
+  {
     benchmark: 'HLE, SWE-bench, MMLU-Pro, RULER, TAU-bench, miniF2F and others',
     reason: 'none',
     detail:
-      'Checked and no human baseline is published. Also in this group: ARC, SNLI, MultiNLI, XNLI, HumanEval, MBPP, APPS, DS-1000, AI2D, DVQA, WikiTableQuestions, MMStar, SEED-Bench, MME, MVBench, Video-MME, ActivityNet-QA, NarrativeQA, CNN/DailyMail and XSum. Numbers circulate for several of them; none trace to a paper.',
+      'Checked and no human baseline is published. Also in this group: ARC, SNLI, XNLI, MBPP, APPS, DS-1000, AI2D, WikiTableQuestions, MMStar, SEED-Bench, MME, MVBench, Video-MME, ActivityNet-QA, CNN/DailyMail and XSum. Numbers circulate for several of them; none trace to a paper.',
   },
 ];
 

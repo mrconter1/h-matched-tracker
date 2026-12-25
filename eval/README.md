@@ -1,20 +1,27 @@
 # Eval harness for the unreported benchmarks
 
-Seven benchmarks on the tracker are marked *unreported*: no lab has published a
+Some benchmarks on the tracker are marked *unreported*: no lab has published a
 frontier-model score on them for about two years, so nobody knows whether they
-are still below the human baseline. Six of them are public, cheap to run and
-have a clear human number. This folder measures them.
+are still below the human baseline. The six below were marked that way when this
+harness was written. They are public and cheap to run, and this folder measures
+them.
 
 | Benchmark  | Split used (same as the paper's human baseline) | Items | Human | Metric |
 |------------|--------------------------------------------------|------:|------:|--------|
 | BoolQ      | validation                                       | 3,270 | 90%   | accuracy |
 | PIQA       | validation                                       | 1,838 | 94.9% | accuracy |
-| WinoGrande | validation, xl                                   | 1,267 | 94.0% | accuracy |
-| SocialIQA  | dev                                              | 1,954 | 84.4% | accuracy |
-| RACE       | test, middle + high                              | 4,934 | 94.5% | accuracy |
+| WinoGrande | validation, xl                                   | 1,267 | 94.1% | accuracy |
+| SocialIQA  | dev                                              | 1,954 | 86.9% | accuracy |
+| RACE       | test, middle + high                              | 4,934 | 73.3% | accuracy |
 | DROP       | dev                                              | 9,536 | 96.4  | F1 (official script) |
 
-SpatialSense is the seventh and is image-based with no maintained release, so it
+SocialIQA and RACE were corrected in December 2026. The SocialIQA human score of
+84.4% is for the test split, while this harness runs the dev split, where people
+scored 86.9%. The 94.5% once listed for RACE is the share of questions judged
+valid; the measured human score is 73.3%. Results files written before that keep
+the old numbers.
+
+SpatialSense is image-based with no maintained release, so it
 is left out.
 
 ## Method
@@ -116,12 +123,12 @@ run progressively older models until one fails, and date the h-match to the
 oldest model that still clears. Two things make this necessary rather than
 pedantic:
 
-- The gap is large. Nobody had run a frontier model on SocialIQA for two
-  years, so dating it to the measurement would have overstated the interval by
-  however long the capability had gone unnoticed.
+- The gap can be large. When nobody has run a frontier model on a benchmark for
+  two years, dating it to the measurement overstates the interval by however
+  long the capability had gone unnoticed.
 - Capability is not monotonic in release date. Claude Opus 4.6 (Feb 2026)
-  scores 83.62% on SocialIQA and fails; Claude Fable 5.1 (Sep 2026) clears at
-  86.44%. Different families sit at different points regardless of date, so
+  scores 83.62% on SocialIQA and Claude Fable 5.1 (Sep 2026) scores 86.44%,
+  both short of the 86.9% people reach on that split. Different families sit at different points regardless of date, so
   this is a search over the catalogue, not a walk along a timeline.
 
 The result is always an upper bound - an older model may clear a benchmark

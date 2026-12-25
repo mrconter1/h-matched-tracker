@@ -21,6 +21,7 @@ export type ExportStats = {
   solvedWithin3yFraction: number;
   longestOpenYears: number | null;
   survivalMedianYears: number | null;
+  survivalMedianRange: [number, number] | null;
 };
 
 const HTML_ENTITIES: Record<string, string> = {
@@ -176,6 +177,10 @@ export const buildBenchmarksMarkdown = (
           [
             'Median time to h-matched (survival estimate, all benchmarks)',
             stats.survivalMedianYears !== null ? formatYears(stats.survivalMedianYears) : 'not reached',
+          ],
+          [
+            'Likely range of that median (95%)',
+            stats.survivalMedianRange !== null ? stats.survivalMedianRange.map(formatYears).join(' to ') : 'not bounded',
           ],
           ['Median time to h-matched (solved only)', formatYears(stats.medianTimeToSolveYears)],
           ['Average time to h-matched (solved only)', formatYears(stats.avgTimeToSolveYears)],

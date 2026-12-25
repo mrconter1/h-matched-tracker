@@ -74,6 +74,8 @@ export type GlobalStats = {
   longestOpenYears: number | null;
   /** Kaplan-Meier median over every benchmark; open/unreported rows are censored, not dropped. */
   survivalMedianYears: number | null;
+  /** 95% confidence range of that median. */
+  survivalMedianRange: [number, number] | null;
 };
 
 export const calculateGlobalStats = (data: Benchmark[], now: Date = new Date()): GlobalStats => {
@@ -98,6 +100,7 @@ export const calculateGlobalStats = (data: Benchmark[], now: Date = new Date()):
     solvedWithin3yFraction: 0,
     longestOpenYears: null,
     survivalMedianYears: null,
+    survivalMedianRange: null,
   };
   if (solvedCount === 0) return empty;
 
@@ -106,6 +109,7 @@ export const calculateGlobalStats = (data: Benchmark[], now: Date = new Date()):
   const mid = Math.floor(sorted.length / 2);
 
   const threeYearsAgo = new Date(now.getTime() - 3 * YEAR_MS);
+  const curve = kaplanMeier(data, now);
   const recent = solved.filter(item => new Date(item.release) >= threeYearsAgo);
 
   return {
@@ -126,7 +130,9 @@ export const calculateGlobalStats = (data: Benchmark[], now: Date = new Date()):
       open.length > 0
         ? Math.max(...open.map(item => (now.getTime() - new Date(item.release).getTime()) / YEAR_MS))
         : null,
-    survivalMedianYears: kaplanMeier(data, now).median,
+    survivalMedianYears: curve.median,
+    survivalMedianRange:
+      curve.medianLow !== null && curve.medianHigh !== null ? [curve.medianLow, curve.medianHigh] : null,
   };
 };
 

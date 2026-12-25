@@ -32,7 +32,11 @@ export default function Home() {
     {
       value: stats.survivalMedianYears === null ? 'Not reached' : formatDurationLong(stats.survivalMedianYears),
       label: 'Median over all benchmarks',
-      note: 'This is the figure to quote. It counts the ones that are still open.',
+      note: `This is the figure to quote. It counts the ones that are still open.${
+        stats.survivalMedianRange === null
+          ? ''
+          : ` The likely range is ${stats.survivalMedianRange.map(years => years.toFixed(1)).join(' to ')} years.`
+      }`,
     },
     {
       value: formatDurationLong(stats.medianTimeToSolveYears),
@@ -57,7 +61,11 @@ export default function Home() {
     {
       value: formatDurationLong(stats.maxTimeToSolveYears),
       label: 'Longest time taken',
-      note: `The shortest was ${formatDurationLong(stats.minTimeToSolveYears)}.${
+      note: `${
+        stats.minTimeToSolveYears < 0
+          ? 'Some were matched on release, by a model that already existed.'
+          : `The shortest was ${formatDurationLong(stats.minTimeToSolveYears)}.`
+      }${
         stats.longestOpenYears === null ? '' : ` The oldest one still open has waited ${formatDurationLong(stats.longestOpenYears)}.`
       }`,
     },
@@ -103,7 +111,10 @@ export default function Home() {
           id="intervals"
           title="Release year against years to human level"
           tinted
-          intro={<p>Only h-matched benchmarks can appear here. Hollow circles are contested h-matches.</p>}
+          intro={<p>
+              Only h-matched benchmarks can appear here. Hollow circles are contested h-matches. Points below zero were
+              matched by a model that is older than the benchmark.
+            </p>}
         >
           <div className="rounded-lg bg-bg p-3 sm:p-6">
             <TimeToSolveChart data={benchmarkData} nowIso={nowIso} />

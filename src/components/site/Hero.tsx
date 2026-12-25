@@ -5,6 +5,7 @@ import { Lifelines } from '@/components/charts/Lifelines';
 
 export function Hero({ data, stats, nowIso }: { data: Benchmark[]; stats: GlobalStats; nowIso: string }) {
   const median = stats.survivalMedianYears;
+  const range = stats.survivalMedianRange;
   // The legend and the headline counts are the same thing, so they are one list.
   const key = [
     { count: stats.solvedCount, label: 'reached by AI', color: 'var(--field-matched)', dot: true },
@@ -25,6 +26,7 @@ export function Hero({ data, stats, nowIso }: { data: Benchmark[]; stats: Global
           <p className="mt-5 max-w-md text-lg leading-relaxed text-field-soft">
             Each line is one benchmark. It starts at release and ends on the day an AI system first reached the score
             people were measured at. We call that day the h-match.
+            {range && ` The headline is an estimate, and the true figure is likely between ${range[0].toFixed(1)} and ${range[1].toFixed(1)} years.`}
           </p>
           <ul className="mt-6 space-y-1.5 text-lg">
             {key.map(item => (

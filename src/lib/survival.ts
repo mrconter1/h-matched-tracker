@@ -37,6 +37,9 @@ export type SurvivalCurve = {
   points: SurvivalPoint[];
   /** Smallest t where S(t) <= 0.5, or null if the curve never gets there. */
   median: number | null;
+  /** 95% confidence range of the median (log-log); null where the data does not bound it. */
+  medianLow: number | null;
+  medianHigh: number | null;
   /** Number of benchmarks that entered the estimate. */
   n: number;
   events: number;
@@ -65,6 +68,9 @@ export const kaplanMeier = (items: Benchmark[], now: Date = new Date()): Surviva
   let survival = 1;
   let atRisk = n;
   let median: number | null = null;
+  let medianLow: number | null = null;
+  let medianHigh: number | null = null;
+  let greenwood = 0;
   let events = 0;
   let i = 0;
 
@@ -83,6 +89,12 @@ export const kaplanMeier = (items: Benchmark[], now: Date = new Date()): Surviva
       events += deaths;
       points.push({ t, s: survival, atRisk });
       if (median === null && survival <= 0.5) median = t;
+      if (atRisk > deaths) greenwood += deaths / (atRisk * (atRisk - deaths));
+      if (survival > 0 && survival < 1) {
+        const spread = (1.96 * Math.sqrt(greenwood)) / Math.abs(Math.log(survival));
+        if (medianLow === null && survival ** Math.exp(spread) <= 0.5) medianLow = t;
+        if (medianHigh === null && survival ** Math.exp(-spread) <= 0.5) medianHigh = t;
+      }
     }
     atRisk -= leaving;
   }
@@ -94,7 +106,7 @@ export const kaplanMeier = (items: Benchmark[], now: Date = new Date()): Surviva
     points.push({ t: lastTime, s: survival, atRisk: 0 });
   }
 
-  return { points, median, n, events };
+  return { points, median, medianLow, medianHigh, n, events };
 };
 
 export type Cohort = {
@@ -106,7 +118,7 @@ export type Cohort = {
 };
 
 export const RELEASE_COHORTS: Cohort[] = [
-  { key: 'pre2019', label: '2009-2018', fromYear: 2009, toYear: 2018 },
+  { key: 'pre2019', label: 'Up to 2018', fromYear: 0, toYear: 2018 },
   { key: '2019-2020', label: '2019-2020', fromYear: 2019, toYear: 2020 },
   { key: '2021-2022', label: '2021-2022', fromYear: 2021, toYear: 2022 },
   { key: '2023plus', label: '2023 onwards', fromYear: 2023, toYear: 9999 },
