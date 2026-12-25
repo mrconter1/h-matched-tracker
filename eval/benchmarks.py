@@ -165,9 +165,9 @@ SPECS: dict[str, Spec] = {
         build_prompt=prompt_boolq, parse=parse_yes_no, score=_accuracy,
     ),
     "piqa": _mcq_spec("piqa", "PIQA", "validation (1,838)", 94.9, "crowdworkers", prompt_piqa, 2),
-    "winogrande": _mcq_spec("winogrande", "WinoGrande", "validation, xl (1,267)", 94.0, "crowdworkers", prompt_winogrande, 2),
-    "socialiqa": _mcq_spec("socialiqa", "SocialIQA", "dev (1,954)", 84.4, "crowdworkers", prompt_socialiqa, 3),
-    "race": _mcq_spec("race", "RACE", "test, all (4,934)", 94.5, "ceiling performance", prompt_race, 4),
+    "winogrande": _mcq_spec("winogrande", "WinoGrande", "validation, xl (1,267)", 94.1, "crowdworkers", prompt_winogrande, 2),
+    "socialiqa": _mcq_spec("socialiqa", "SocialIQA", "dev (1,954)", 86.9, "crowdworkers", prompt_socialiqa, 3),
+    "race": _mcq_spec("race", "RACE", "test, all (4,934)", 73.3, "crowdworkers", prompt_race, 4),
     "drop": Spec(
         name="drop", display_name="DROP", split="dev (9,536)", human_score=96.4, human_unit="F1",
         human_baseline="expert annotators", metric="em_f1",
