@@ -1219,5 +1219,26 @@ export const benchmarkData: Benchmark[] = [
     },
     url: "https://arcprize.org/arc-agi/3",
     paperUrl: "https://arcprize.org/blog/arc-agi-3-launch"
+  },
+  {
+    benchmark: "ClockBench",
+    release: "2025-09-02",
+    human: { score: 90.7, baselineType: "small-sample", n: 5 },
+    solved: {
+      date: "2026-12-21",
+      model: "Claude Opus 5.6 (Anthropic)",
+      score: 96.1,
+      conditions: "max effort",
+      source: {
+        text: "ClockBench asks models to read 180 custom-drawn analog clocks and say whether each shows a valid time. The full set is private, with only a small public sample. At release in September 2025 the best of 11 models, Gemini 2.5 Pro, read 13.3% of the valid clocks correctly, against an average of 89.1% for humans.<sup class='reference'>[1]</sup> The baseline used here is the leaderboard's average human score of 90.7%, because that is the figure model scores are listed against. The paper's human sample was five unspecialised adults. Claude Opus 5.6 at max effort scores 96.1%, above both the average and the best human (95%). The next best model, Claude Fable 5.2, scores 87.8% and falls short.<sup class='reference'>[2]</sup> The date is Claude Opus 5.6's release.<sup class='reference'>[3]</sup>",
+        references: [
+          { url: "https://clockbench.ai/ClockBench.pdf" },
+          { url: "https://clockbench.ai/" },
+          { url: "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" }
+        ]
+      }
+    },
+    url: "https://clockbench.ai/",
+    paperUrl: "https://clockbench.ai/ClockBench.pdf"
   }
 ];
